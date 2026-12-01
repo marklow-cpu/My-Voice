@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Voice">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f4e5f">
+<title>My Voice</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231f4e5f'/%3E%3Cpath d='M60 70h20l25-22v84l-25-22H60z' fill='%23fff'/%3E%3Cpath d='M118 68c10 12 10 32 0 44M130 56c18 20 18 48 0 68' stroke='%23f2b33d' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* VOICE: calm, warm, dependable; a tool used all day
+   IDEA: a speaking card held up to someone
+   PICTURE: the big type box and the Speak button are the picture
+   COLOUR and TYPE: deep teal ground for the bar, warm white page, gold accent; Atkinson Hyperlegible
+   LAYOUT: one column, giant targets, tabs at the bottom on phones */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#10191c);--card:light-dark(#ffffff,#18262a);--ink:light-dark(#18242a,#eef3f2);--mute:light-dark(#5a6a70,#9fb2b5);--teal:#1f4e5f;--teal2:light-dark(#e3eef0,#1d3940);--gold:#f2b33d;--red:#c8432f;--line:light-dark(#d9e2e3,#2a3d42);--fs:22px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",-apple-system,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{background:var(--teal);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(4vw,16px) 10px;display:flex;align-items:center;gap:12px}
+header h1{font-size:22px;margin:0;flex:1}
+#status{font-size:14px;opacity:.9;text-align:right}
+main{max-width:900px;margin:0 auto;padding:16px max(4vw,14px)}
+.view{display:none}.view.on{display:block}
+textarea{width:100%;font:inherit;font-size:var(--fs);line-height:1.35;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);resize:vertical}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#say{min-height:150px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button{font:inherit;font-size:18px;min-height:52px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.big{flex:1 1 200px;font-size:24px;font-weight:700;min-height:70px;background:var(--teal);border-color:var(--teal);color:#fff}
+button.stop{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.gold{background:var(--gold);border-color:var(--gold);color:#1b1b1b;font-weight:700}
+button:disabled{opacity:.45}
+h2{font-size:20px;margin:22px 0 8px}
+.phr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.phr button{text-align:left;font-size:18px;line-height:1.25;min-height:64px;background:var(--teal2);border-color:transparent}
+.grp{font-size:15px;color:var(--mute);margin:16px 0 6px;font-weight:700}
+#hist{list-style:none;padding:0;margin:0}
+#hist li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+#hist li span{flex:1;font-size:17px}
+#hist li button{min-height:44px;padding:6px 12px;font-size:16px}
+#doc{font-size:var(--fs);line-height:1.5;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 16px;max-height:52vh;overflow:auto}
+#doc p{margin:10px 0;padding:6px 8px;border-radius:8px;cursor:pointer}
+#doc p.now{background:color-mix(in srgb,var(--gold) 35%,transparent)}
+#doc p.done{color:var(--mute)}
+.note{color:var(--mute);font-size:15px}
+label{display:block;margin:14px 0 4px;font-weight:700}
+input,select{font:inherit;font-size:17px;width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input[type=range]{padding:0;border:0;background:none}
+input[type=checkbox]{width:28px;min-height:28px;vertical-align:middle;margin-right:8px}
+.chk{font-weight:400;display:flex;align-items:center}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;min-height:70px;font-size:18px;font-weight:700;background:none;color:var(--mute)}
+nav button.on{color:var(--teal);box-shadow:inset 0 4px 0 var(--gold)}
+:root[data-theme=dark] nav button.on{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.on{color:#fff}}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+</head>
+<body>
+<header><h1>My Voice</h1><div id="status">Ready</div></header>
+<main>
+
+<section id="v-talk" class="view on">
+  <textarea id="say" placeholder="Type what you want to say…" autocomplete="off" autocorrect="on" spellcheck="true"></textarea>
+  <div class="row">
+    <button class="big" id="bSpeak">Speak</button>
+    <button class="stop" id="bStop">Stop</button>
+    <button id="bClear">Clear</button>
+    <button id="bAgain">Say again</button>
+  </div>
+  <p class="note" id="enterNote">Enter speaks. Shift-Enter adds a new line.</p>
+  <div id="phrases"></div>
+  <h2>Recent</h2>
+  <ul id="hist"></ul>
+</section>
+
+<section id="v-read" class="view">
+  <h2 style="margin-top:4px">Read it for me</h2>
+  <p class="note">Paste what you wrote, or open a text, Word or PDF file. It reads one paragraph at a time. Tap any paragraph to start there.</p>
+  <textarea id="paste" placeholder="Paste your writing here…" style="min-height:120px"></textarea>
+  <div class="row">
+    <button id="bLoad">Use this text</button>
+    <button id="bFile">Open a file…</button>
+    <input type="file" id="file" accept=".txt,.md,.docx,.pdf,text/plain" hidden>
+  </div>
+  <div id="doc"><p class="note">Nothing loaded yet.</p></div>
+  <div class="row">
+    <button class="big" id="bRead">Read</button>
+    <button class="gold" id="bPause">Pause</button>
+    <button id="bBack">◀ Back</button>
+    <button id="bSkip">Skip ▶</button>
+    <button class="stop" id="bStop2">Stop</button>
+  </div>
+  <div class="row"><button id="bMp3">Save as MP3</button></div>
+  <p class="note" id="mp3note">Save as MP3 makes one audio file of the whole piece in your voice, for a talk, a voicemail or to send to someone.</p>
+</section>
+
+<section id="v-set" class="view">
+  <h2 style="margin-top:4px">Settings</h2>
+  <p class="note">Changes save by themselves as you make them.</p>
+  <label for="key">ElevenLabs API key</label>
+  <input id="key" type="password" autocomplete="off" placeholder="Paste your key here (stays on this device)">
+  <p class="note">Your key is saved only in this browser on this device. You'll paste it once on each device you use.</p>
+  <label for="voice">Voice ID</label>
+  <input id="voice" autocomplete="off">
+  <label for="model">Model</label>
+  <select id="model">
+    <option value="eleven_v4">Eleven v4 (most natural)</option>
+    <option value="eleven_multilingual_v2">Multilingual v2</option>
+    <option value="eleven_flash_v2_5">Flash v2.5 (fastest)</option>
+  </select>
+  <label for="speed">Speaking speed: <span id="speedVal">1.00</span></label>
+  <input id="speed" type="range" min="0.8" max="1.6" step="0.02">
+  <p class="note">With Eleven v4 the app changes the speed itself as it plays, keeping your pitch. With the other models, up to 1.20 the speed comes from ElevenLabs and above that the app plays it a little faster.</p>
+  <label for="fs">Text size: <span id="fsVal">22</span></label>
+  <input id="fs" type="range" min="16" max="40" step="1">
+  <label class="chk"><input type="checkbox" id="enterSpeaks">Enter key speaks</label>
+  <label class="chk"><input type="checkbox" id="fallback">Use this device's voice if my voice can't be reached</label>
+  <label class="chk"><input type="checkbox" id="cacheOn">Remember spoken phrases so they play instantly and offline</label>
+  <label for="phr">My phrases (one per line; a line starting with # makes a group)</label>
+  <textarea id="phr" style="min-height:260px;font-size:17px"></textarea>
+  <label for="abbr">Shortcuts (abbreviation = full text, one per line; type the abbreviation then a space)</label>
+  <textarea id="abbr" style="min-height:140px;font-size:17px"></textarea>
+  <div class="row">
+    <button class="big" id="bSave">Save settings</button>
+    <button id="bTest">Test my voice</button>
+    <button id="bClearCache">Clear remembered audio</button>
+  </div>
+  <p class="note" id="cacheInfo"></p>
+  <p class="note" id="lastErr"></p>
+</section>
+</main>
+
+<nav>
+  <button data-v="talk" class="on">Talk</button>
+  <button data-v="read">Read</button>
+  <button data-v="set">Settings</button>
+</nav>
+<div id="toast"></div>
+<audio id="player" playsinline></audio>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={voice:'s8DMePkXNPFxFcVLXsVN',model:'eleven_v4',speed:1.0,fs:22,enterSpeaks:true,fallback:true,cacheOn:true,
+phr:`# Quick
+Yes.
+No.
+Thank you.
+Please wait, I'm typing.
+Can you say that again?
+Hold on, let me think.
+# About me
+I use this app to speak because ALS affects my speech. Thank you for your patience.
+I understand everything you say. It just takes me a little longer to answer.
+# Needs
+Could I have some water, please?
+I need help, please.
+Can you help me get comfortable?
+I'm tired. I need to rest a while.
+# Social
+Good morning.
+Good night.
+I love you.
+That's funny.
+Not right now, thank you.
+How are you doing today?`,
+abbr:`ty = Thank you.
+idk = I don't know.
+brb = I'll be right back.
+pls = please
+hru = How are you?
+lmk = Let me know.`};
+let S={};
+function load(){try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('myvoice')||'{}'));}catch(e){S=Object.assign({},DEF);}try{S.key=localStorage.getItem('myvoice_key')||'';}catch(e){S.key='';}}
+function save(){const {key,...rest}=S;try{localStorage.setItem('myvoice',JSON.stringify(rest));localStorage.setItem('myvoice_key',key||'');}catch(e){toast('Could not save settings in this browser');}}
+load();
+
+const player=$('player');
+let unlocked=false;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function unlock(){if(unlocked)return;unlocked=true;try{player.src=SILENT;const p=player.play();if(p)p.catch(()=>{});}catch(e){}}
+document.addEventListener('pointerdown',unlock,{once:false,capture:true});
+document.addEventListener('keydown',unlock,{capture:true});
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600);}
+function status(t){$('status').textContent=t;}
+
+/* ---- audio cache in IndexedDB ---- */
+let dbp=null;
+function db(){if(dbp)return dbp;dbp=new Promise((res)=>{try{const r=indexedDB.open('myvoice',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}});return dbp;}
+async function cget(k){const d=await db();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(e){res(null);}});}
+async function cput(k,v){const d=await db();if(!d)return;try{d.transaction('a','readwrite').objectStore('a').put(v,k);}catch(e){}}
+async function cclear(){const d=await db();if(!d)return;try{d.transaction('a','readwrite').objectStore('a').clear();}catch(e){}}
+async function ccount(){const d=await db();if(!d)return 0;return new Promise(res=>{try{const q=d.transaction('a').objectStore('a').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0);}catch(e){res(0);}});}
+
+/* ---- ElevenLabs ---- */
+/* Eleven v3/v4 ignore ElevenLabs' speed setting, so for those the whole speed change is done in playback (pitch kept). */
+const noSpeedModel=()=>/^eleven_v[34]/.test(S.model);
+const vspd=()=>noSpeedModel()?1:Math.max(0.7,Math.min(1.2,S.speed));const pspd=()=>S.speed/vspd();
+const ckey=t=>[S.voice,S.model,vspd().toFixed(2),t].join('|');
+async function tts(text,useCache){
+  const k=ckey(text);
+  if(useCache&&S.cacheOn){const hit=await cget(k);if(hit)return hit;}
+  if(!S.key)throw new Error('nokey');
+  const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(S.voice)}?output_format=mp3_44100_128`,{
+    method:'POST',headers:{'xi-api-key':S.key,'Content-Type':'application/json','Accept':'audio/mpeg'},
+    body:JSON.stringify({text,model_id:S.model,voice_settings:{stability:0.5,similarity_boost:0.8,speed:vspd()}})});
+  if(!r.ok){let m='';try{m=(await r.text()).slice(0,200);}catch(e){}throw new Error('HTTP '+r.status+' '+m);}
+  const b=await r.blob();
+  if(useCache&&S.cacheOn)cput(k,b);
+  return b;
+}
+let curURL=null,playResolve=null;
+function playBlob(b){return new Promise((res,rej)=>{if(curURL)URL.revokeObjectURL(curURL);curURL=URL.createObjectURL(b);playResolve=res;player.onended=()=>{playResolve=null;res('done');};player.onerror=()=>{playResolve=null;rej(new Error('play'));};player.src=curURL;try{player.preservesPitch=true;player.webkitPreservesPitch=true;}catch(e){}player.defaultPlaybackRate=pspd();player.playbackRate=pspd();const p=player.play();if(p)p.catch(e=>{playResolve=null;rej(e);});});}
+function stopAudio(){try{player.pause();}catch(e){}if(playResolve){const r=playResolve;playResolve=null;r('stopped');}try{speechSynthesis.cancel();}catch(e){}}
+function deviceSpeak(text){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);const vs=speechSynthesis.getVoices();const m=vs.find(v=>/en-US/i.test(v.lang)&&/(Aaron|Alex|Evan|Nathan|Tom|Fred|Male)/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang));if(m)u.voice=m;u.rate=S.speed;u.onend=()=>res('done');u.onerror=()=>res('done');speechSynthesis.speak(u);}catch(e){res('done');}});}
+async function speakOne(text,useCache){
+  try{status('Getting my voice…');const b=await tts(text,useCache);status('Speaking');const r=await playBlob(b);status('Ready');return r;}
+  catch(e){
+    if(e.message==='nokey')toast('Add your ElevenLabs key in Settings');
+    else if(String(e.message).startsWith('HTTP 401'))toast('Key not accepted. Check it in Settings.');
+    else toast('My voice not reachable'+(S.fallback?', using device voice':''));
+    console.log(e);
+    $('lastErr').textContent='Last problem: '+(e.message==='nokey'?'no API key saved':e.message==='Load failed'||e.message==='Failed to fetch'?'could not connect to ElevenLabs ('+e.message+')':e.message);
+    if(S.fallback){status('Device voice');const r=await deviceSpeak(text);status('Ready');return r;}
+    status('Ready');return 'error';
+  }
+}
+
+/* ---- Talk queue ---- */
+const queue=[];let busy=false,stopped=false,last='';
+function say(text,useCache=true){text=text.trim();if(!text)return;queue.push({text,useCache});addHist(text);last=text;run();}
+async function run(){if(busy)return;busy=true;stopped=false;while(queue.length&&!stopped){const q=queue.shift();await speakOne(q.text,q.useCache);}busy=false;}
+function stopAll(){stopped=true;queue.length=0;readStop=true;stopAudio();status('Stopped');setTimeout(()=>status('Ready'),900);}
+$('bSpeak').onclick=()=>{const t=$('say').value;if(!t.trim()){$('say').focus();return;}say(t,true);$('say').value='';$('say').focus();};
+$('bStop').onclick=stopAll;$('bStop2').onclick=stopAll;
+$('bClear').onclick=()=>{$('say').value='';$('say').focus();};
+$('bAgain').onclick=()=>{if(last)say(last,true);};
+$('say').addEventListener('keydown',e=>{if(S.enterSpeaks&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('bSpeak').click();}});
+$('say').addEventListener('input',e=>{if(e.data!==' ')return;const ta=$('say');const v=ta.value,pos=ta.selectionStart;const before=v.slice(0,pos-1);const m=before.match(/(^|\s)(\S+)$/);if(!m)return;const full=abbrMap()[m[2].toLowerCase()];if(!full)return;const start=before.length-m[2].length;ta.value=v.slice(0,start)+full+' '+v.slice(pos);const np=start+full.length+1;ta.setSelectionRange(np,np);});
+function abbrMap(){const o={};(S.abbr||'').split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0){o[l.slice(0,i).trim().toLowerCase()]=l.slice(i+1).trim();}});return o;}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderPhrases(){let h='',open=false;(S.phr||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l.startsWith('#')){if(open)h+='</div>';h+=`<div class="grp">${esc(l.slice(1).trim())}</div><div class="phr">`;open=true;}else{if(!open){h+='<div class="phr">';open=true;}h+=`<button data-p="${esc(l)}">${esc(l)}</button>`;}});if(open)h+='</div>';$('phrases').innerHTML=h;}
+$('phrases').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)say(b.dataset.p,true);});
+let hist=[];try{hist=JSON.parse(localStorage.getItem('myvoice_hist')||'[]');}catch(e){}
+function addHist(t){hist=[t,...hist.filter(x=>x!==t)].slice(0,25);try{localStorage.setItem('myvoice_hist',JSON.stringify(hist));}catch(e){}renderHist();}
+function renderHist(){$('hist').innerHTML=hist.length?hist.map((t,i)=>`<li><span>${esc(t)}</span><button data-h="${i}">Say</button><button data-e="${i}">Edit</button></li>`).join(''):'<li><span class="note">Things you say will show here.</span></li>';}
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h)say(hist[+b.dataset.h],true);if(b.dataset.e){$('say').value=hist[+b.dataset.e];$('say').focus();}});
+
+/* ---- Read it for me ---- */
+let paras=[],ri=0,reading=false,readStop=false,paused=false;
+function chunk(text){const out=[];text.replace(/\r/g,'').split(/\n\s*\n|\n(?=\s*[-*•\d])/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).forEach(p=>{if(p.length<=900){out.push(p);return;}let cur='';(p.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g)||[p]).forEach(s=>{if((cur+s).length>900&&cur){out.push(cur.trim());cur='';}cur+=s;});if(cur.trim())out.push(cur.trim());});return out;}
+function loadText(t){stopAll();paras=chunk(t);ri=0;renderDoc();toast(paras.length?`Loaded ${paras.length} paragraph${paras.length>1?'s':''}`:'No text found');}
+function renderDoc(){$('doc').innerHTML=paras.length?paras.map((p,i)=>`<p data-i="${i}" class="${i<ri?'done':''}${i===ri&&reading?' now':''}">${esc(p)}</p>`).join(''):'<p class="note">Nothing loaded yet.</p>';const n=$('doc').querySelector('.now');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'});}
+$('bLoad').onclick=()=>loadText($('paste').value);
+$('bFile').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;status('Opening…');try{const n=f.name.toLowerCase();let t='';
+  if(n.endsWith('.docx')){await lib('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');const r=await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});t=r.value;}
+  else if(n.endsWith('.pdf')){await lib('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const c=await pg.getTextContent();let line='',y=null;c.items.forEach(it=>{const ny=it.transform[5];if(y!==null&&Math.abs(ny-y)>14)line+='\n\n';else if(y!==null&&Math.abs(ny-y)>1)line+=' ';line+=it.str;y=ny;});t+=line+'\n\n';}}
+  else t=await f.text();
+  $('paste').value=t;loadText(t);}catch(err){console.log(err);toast('Could not open that file');}status('Ready');e.target.value='';};
+const libs={};function lib(src){return libs[src]||(libs[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete libs[src];rej(new Error('lib'));};document.head.appendChild(s);}));}
+$('doc').addEventListener('click',e=>{const p=e.target.closest('p[data-i]');if(!p)return;ri=+p.dataset.i;startRead();});
+async function startRead(){if(!paras.length){toast('Load some text first');return;}stopAudio();queue.length=0;readStop=false;paused=false;$('bPause').textContent='Pause';const my=++startRead.gen;reading=true;
+  let next=null;
+  while(ri<paras.length&&!readStop&&my===startRead.gen){renderDoc();
+    let b=null;try{status(`Reading ${ri+1} of ${paras.length}`);b=next?await next:await tts(paras[ri],false);}catch(e){b=null;}
+    next=(ri+1<paras.length)?tts(paras[ri+1],false).catch(()=>null):null;
+    if(readStop||my!==startRead.gen)break;
+    let r;if(b){r=await playBlob(b).catch(()=>'error');}else{if(!S.key)toast('Add your ElevenLabs key in Settings');if(S.fallback)r=await deviceSpeak(paras[ri]);else break;}
+    if(r==='stopped'||readStop||my!==startRead.gen)break;
+    ri++;}
+  if(my===startRead.gen){reading=false;if(ri>=paras.length){ri=0;toast('Finished reading');}renderDoc();status('Ready');}}
+startRead.gen=0;
+$('bRead').onclick=startRead;
+$('bPause').onclick=()=>{if(!reading)return;if(!paused){player.pause();try{speechSynthesis.pause();}catch(e){}paused=true;$('bPause').textContent='Resume';status('Paused');}else{player.play().catch(()=>{});try{speechSynthesis.resume();}catch(e){}paused=false;$('bPause').textContent='Pause';status(`Reading ${ri+1} of ${paras.length}`);}};
+$('bSkip').onclick=()=>{if(!paras.length)return;ri=Math.min(ri+1,paras.length-1);if(reading)startRead();else renderDoc();};
+$('bBack').onclick=()=>{if(!paras.length)return;ri=Math.max(ri-1,0);if(reading)startRead();else renderDoc();};
+$('bMp3').onclick=async()=>{if(!paras.length){toast('Load some text first');return;}if(!S.key){toast('Add your ElevenLabs key in Settings');return;}
+  const parts=[];$('bMp3').disabled=true;try{for(let i=0;i<paras.length;i++){$('mp3note').textContent=`Making audio ${i+1} of ${paras.length}…`;parts.push(await tts(paras[i],false));}
+  const blob=new Blob(parts,{type:'audio/mpeg'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='My Voice '+new Date().toISOString().slice(0,16).replace('T',' ').replace(':','')+'.mp3';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);$('mp3note').textContent='Saved. Check your Downloads folder (on iPhone or iPad, tap the download arrow in Safari).';}
+  catch(e){console.log(e);$('mp3note').textContent='Could not make the MP3: '+e.message;}$('bMp3').disabled=false;};
+
+/* ---- Settings ---- */
+function fill(){$('key').value=S.key;$('voice').value=S.voice;$('model').value=S.model;$('speed').value=S.speed;$('speedVal').textContent=(+S.speed).toFixed(2);$('fs').value=S.fs;$('fsVal').textContent=S.fs;$('enterSpeaks').checked=S.enterSpeaks;$('fallback').checked=S.fallback;$('cacheOn').checked=S.cacheOn;$('phr').value=S.phr;$('abbr').value=S.abbr;applyLook();}
+function applyLook(){document.documentElement.style.setProperty('--fs',S.fs+'px');$('enterNote').style.display=S.enterSpeaks?'':'none';renderPhrases();renderHist();ccount().then(n=>$('cacheInfo').textContent=n?`${n} phrase${n>1?'s':''} remembered on this device.`:'');}
+$('speed').oninput=()=>{$('speedVal').textContent=(+$('speed').value).toFixed(2);grab();save();try{player.playbackRate=pspd();}catch(e){}};
+$('fs').oninput=()=>{$('fsVal').textContent=$('fs').value;document.documentElement.style.setProperty('--fs',$('fs').value+'px');grab();save();};
+/* Every setting saves by itself when it changes; the Save button is still there but no longer needed. */
+['speed','fs','model','enterSpeaks','fallback','cacheOn','voice','key','phr','abbr'].forEach(id=>$(id).addEventListener('change',()=>{grab();save();applyLook();toast('Saved');}));
+function grab(){S.key=$('key').value.trim();S.voice=$('voice').value.trim()||DEF.voice;S.model=$('model').value;S.speed=+$('speed').value;S.fs=+$('fs').value;S.enterSpeaks=$('enterSpeaks').checked;S.fallback=$('fallback').checked;S.cacheOn=$('cacheOn').checked;S.phr=$('phr').value;S.abbr=$('abbr').value;}
+$('bSave').onclick=()=>{grab();save();applyLook();toast('Settings saved');};
+$('bTest').onclick=()=>{grab();save();applyLook();say('Hi, this is Mark. This is my voice, and it is working.',false);};
+$('bClearCache').onclick=async()=>{await cclear();applyLook();toast('Remembered audio cleared');};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='talk')$('say').focus();});
+try{speechSynthesis.getVoices();}catch(e){}
+fill();
+if(!S.key){document.querySelector('nav button[data-v=set]').click();toast('Paste your ElevenLabs key to start');}else $('say').focus();
+}
+</script>
+</body>
+</html>
